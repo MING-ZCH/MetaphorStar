@@ -5,6 +5,9 @@
 **Image Metaphor Understanding and Reasoning with End-to-End Visual Reinforcement Learning**
 
 <p align="center">
+  <a href="https://openreview.net/forum?id=O2ZUx1KvnA">
+    <img src="https://img.shields.io/badge/ICLR-2027-50469B.svg" alt="ICLR 2027" />
+  </a>
   <a href="https://arxiv.org/abs/2602.10575">
     <img src="https://img.shields.io/badge/arXiv-2602.10575-b31b1b.svg" alt="arXiv" />
   </a>
@@ -26,11 +29,11 @@
 
 ---
 
-## 🔥News
+## 🔥 News
 
-- **[Feb. 2026]**: Our paper has released on [arXiv](https://arxiv.org/abs/2602.10575) , check it out!
-
-- **[Jan. 2026]**: Our code and dataset have been released!
+- **[Dec. 2026]** [MetaphorStar](https://metaphorstar.github.io/) has been accepted to **[ICLR 2027](https://openreview.net/forum?id=O2ZUx1KvnA)**!
+- **[Feb. 2026]** We released the [paper on arXiv](https://arxiv.org/abs/2602.10575).
+- **[Jan. 2026]** We released the code and datasets.
 
 ## ✨ Highlights
 
@@ -375,14 +378,15 @@ Token entropy analysis reveals the mechanism:
 
 ## Citation
 
-If you find our work helpful in your research, please cite the following paper:
+If you use MetaphorStar in your research, please cite our [ICLR 2027 paper](https://openreview.net/forum?id=O2ZUx1KvnA).
 
 ```bibtex
-@article{zhang2026metaphorstar,
-  title   = {{MetaphorStar}: Image Metaphor Understanding and Reasoning with End-to-End Visual Reinforcement Learning},
-  author  = {Zhang, Chenhao and Niu, Yazhe and Li, Hongsheng},
-  journal = {arXiv preprint arXiv:2602.10575},
-  year    = {2026}
+@inproceedings{zhang2027metaphorstar,
+  title     = {{MetaphorStar}: Image Metaphor Understanding and Reasoning with End-to-End Visual Reinforcement Learning},
+  author    = {Zhang, Chenhao and Niu, Yazhe and Li, Hongsheng},
+  booktitle = {The Fifteenth International Conference on Learning Representations},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=O2ZUx1KvnA}
 }
 ```
 
