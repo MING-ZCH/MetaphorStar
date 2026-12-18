@@ -1,0 +1,7 @@
+benchmark,scale,image_condition,base_accuracy_pct,trained_accuracy_pct
+GoFigure,3B,Paired,80.5,84.3
+GoFigure,7B,Paired,73.0,80.8
+GoFigure,32B,Paired,88.3,90.4
+CII-Bench,7B,Paired,42.5,51.4
+GoFigure,7B,No image,57.2,62.6
+GoFigure,7B,Shuffled,51.6,54.4

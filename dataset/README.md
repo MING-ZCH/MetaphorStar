@@ -1,225 +1,55 @@
-# Dataset
+# MetaphorQA and MetaphorBench
 
-This directory contains the data construction pipeline for **TFQ-Data** and **TFQ-Bench** — the large-scale True-False Question dataset used to train and evaluate MetaphorStar.
+A statement asks about one detail of an image or one part of its interpretation. A reference answer is either `T` or `F`. An **entry** pairs an image with a specific interpretation. Two entries can therefore share an image.
 
-## 📋 Table of Contents
+## Downloads
 
-- [Overview](#overview)
-- [Source Data](#source-data)
-- [Dataset Statistics](#dataset-statistics)
-- [Generation Pipeline](#generation-pipeline)
-- [Output Format](#output-format)
-- [TFQ Construction (`construct_TFQ.py`)](#tfq-construction-construct_tfqpy)
-- [Dataset Splits](#dataset-splits)
+The release keeps its original Hugging Face identifiers so existing training commands continue to work.
 
----
+| Paper name | Release | Entries | Unique images | Statements | Use |
+| --- | --- | ---: | ---: | ---: | --- |
+| MetaphorQA-Lite | [TFQ-Data-Lite](https://huggingface.co/datasets/MING-ZCH/TFQ-Data-Lite) | 100 | 100 | 984 | All three main models |
+| MetaphorQA-Full | [TFQ-Data-Full](https://huggingface.co/datasets/MING-ZCH/TFQ-Data-Full) | 1,384 | 1,178 | 13,607 | Training-size study |
+| MetaphorBench | [TFQ-Bench-Lite](https://huggingface.co/datasets/MING-ZCH/TFQ-Bench-Lite) | 50 | 44 | 492 | Held-out evaluation |
+| MetaphorBench-Full | [TFQ-Bench-Full](https://huggingface.co/datasets/MING-ZCH/TFQ-Bench-Full) | 1,434 | 1,222 | 14,099 | Complete pool including training examples |
 
-## Overview
+MetaphorQA-Lite is a subset of MetaphorQA-Full. **Use the Lite benchmark for the 50-item comparison.** The Full benchmark includes training examples. The [larger evaluation](../results/held-out.csv) in Table 7 uses 1,236 entries with 12,165 statements held out from Lite training.
 
-TFQ-Data is constructed from high-quality metaphorical images sourced from [II-Bench](https://github.com/II-Bench/II-Bench). For each image, **GPT-4.1** is used in a two-stage pipeline to generate 5–10 True-False Question (TFQ) pairs covering both surface-level visual perception and deep metaphorical implications.
+The released training and test rows contain `images`, `problem` and `answer`. Pass one image and one statement at a time. Keep the original entry identifier or image path for [evaluation](../evaluation/README.md). Grouping identical pixels together would collapse 50 test entries to 44.
 
----
+## How the statements were built
 
-## Source Data
+[II-Bench](https://github.com/II-Bench/II-Bench) provides a human description and interpretation. Several vision-language models proposed 5–10 statements per entry, including plausible misreadings of the same picture. We compared their labels, retained consistent statements and reviewed them manually. After filtering, each entry has 4–10 statements.
 
-| Source | Images | Description |
-| :----- | :----- | :---------- |
-| [II-Bench](https://github.com/II-Bench/II-Bench) | 1,434 | High-quality metaphorical images (cartoons, ads, art, memes, etc.) with ground-truth explanations |
+The test set contains 8–10 statements per entry. Three annotators independently checked all 492 labels, with at least 98% mean pairwise agreement. The paper reports zero overlap between the 44 test images and the 1,178 training images under exact and perceptual hashing.
 
-The input file `II-Bench.json` is a list of items, each containing:
+[Data construction and splits](https://openreview.net/pdf?id=O2ZUx1KvnA#page=4) · [Annotation checks](https://openreview.net/pdf?id=O2ZUx1KvnA#page=18) · [Split table as PNG](../assets/TFQ_Data_Bench.png)
 
-```json
-{
-  "local_path": "path/to/image.jpg",
-  "meta_data": {
-    "explanation": "The image implies that modern society's obsession with social media erodes genuine human connection."
-  }
-}
-```
+## Generating new candidates
 
----
+The [example generator](construct_TFQ.py) runs one model and saves candidate questions. Reproducing the final dataset also requires cross-checks across generators, manual review and split construction. The published data above is ready to use.
 
-## Dataset Statistics
-
-| Split | Images | Questions |
-| :---- | -----: | --------: |
-| **TFQ-Data-Full** (training) | 1,384 | 13,607 |
-| **TFQ-Data-Lite** (curated subset) | 100 | 984 |
-| **TFQ-Bench-Full** (evaluation) | 1,434 | 14,099 |
-| **TFQ-Bench-Lite** (evaluation subset) | 50 | 492 |
-
-> TFQ-Bench-Lite is **strictly disjoint** from TFQ-Data-Full, ensuring rigorous out-of-distribution evaluation.
-
----
-
-## Generation Pipeline
-
-The construction follows a two-stage GPT-4.1 pipeline for each image:
-
-```
-┌─────────────────────────────────┐
-│         Input Image             │
-│      + II-Bench Metadata        │
-└────────────┬────────────────────┘
-             │
-             ▼
-┌─────────────────────────────────┐
-│  Stage 1: Image Description     │
-│  GPT-4.1 generates a detailed   │
-│  paragraph describing the       │
-│  image's visual elements        │
-│  (roles, text, color, layout)   │
-└────────────┬────────────────────┘
-             │  image description
-             ▼
-┌─────────────────────────────────┐
-│  Stage 2: TFQ Generation        │
-│  GPT-4.1 generates 5–10 T/F     │
-│  questions grounded in both     │
-│  the visual description and     │
-│  the ground-truth implication   │
-└────────────┬────────────────────┘
-             │
-             ▼
-┌─────────────────────────────────┐
-│  Output: TFQ-Data JSON          │
-│  { questions: [...],            │
-│    answers: ["T","F",...] }     │
-└─────────────────────────────────┘
-```
-
-### Design Principles
-
-**Question coverage:**
-- Each TFQ set probes the image across multiple dimensions — from basic visual information (similar to VQA) to deep metaphorical implications
-- Hierarchical difficulty: easy perception-level questions through to complex multi-hop reasoning
-
-**Answer quality:**
-- `True` statements are clearly grounded in visual or contextual evidence
-- `False` statements are crafted as **plausible distractors** that share surface-level similarity with the image but deviate from the correct interpretation
-
-**Knowledge density:**
-- 5–10 questions per image provides **3–5× denser supervision signal** compared to single-answer MCQ/OSQ formats — a key property enabling efficient RL training
-
-### Example
-
-![Example metaphorical image](../assets/Example_metaphor.png)
-
-**Ground-truth implication:** *(from II-Bench metadata)*
-> The crown may symbolize traditional fairy tale themes, suggesting the girl represents a noble figure.
-
-**Generated TFQ pairs:**
-
-| # | Question | Answer |
-|:--|:---------|:------:|
-| 1 | The crown may symbolize traditional fairy tale themes, suggesting that the girl represents a noble figure. | **T** |
-| 2 | The image implies that the girl is in a state of distress, as indicated by her facial expression. | **F** |
-| 3 | The visual composition places emphasis on the crown as a central symbolic element. | **T** |
-
----
-
-## Output Format
-
-The construction script saves results to a JSON file with the following structure:
+From the repository root, install the lightweight dependencies in a virtual environment. Provide `dataset/II-Bench.json` as an array of entries. Each entry requires a local image and a reference explanation. The script requests a description only when one is missing.
 
 ```json
 [
   {
-    "id": 0,
-    "url": "path/to/image.jpg",
-    "image_dep": "The image depicts a young girl wearing a golden crown...",
-    "image_implication": "The crown may symbolize traditional fairy tale themes...",
-    "True_false_questions": {
-      "questions": [
-        "The crown may symbolize traditional fairy tale themes, suggesting that the girl represents a noble figure.",
-        "The image implies that the girl is in a state of distress, as indicated by her facial expression."
-      ],
-      "answers": ["T", "F"]
+    "local_path": "images/test-1.jpg",
+    "meta_data": {
+      "description": "A description of the visible elements.",
+      "explanation": "The intended implication of this picture."
     }
   }
 ]
 ```
 
-| Field | Description |
-| :---- | :---------- |
-| `id` | Sequential index (sorted by image number after completion) |
-| `url` | Local path to the source image |
-| `image_dep` | GPT-4.1 generated visual description (Stage 1 output) |
-| `image_implication` | Ground-truth metaphorical implication from II-Bench metadata |
-| `True_false_questions.questions` | List of 5–10 generated T/F question strings |
-| `True_false_questions.answers` | Corresponding list of `"T"` or `"F"` labels |
-
----
-
-## TFQ Construction (`construct_TFQ.py`)
-
-### Setup
-
-Configure your API credentials at the top of the script:
-
-```python
-API_KEY = "your_openai_api_key"
-PROXY_API_URL = "your_api_endpoint"
-MODEL_NAME = "gpt-4.1"          # Model used for both stages
-```
-
-Other configurable parameters:
-
-```python
-MAX_RETRIES = 3     # Retry attempts per API call on failure
-RETRY_DELAY = 3     # Seconds to wait between retries
-```
-
-### Usage
-
-1. Set the input and output paths in `main()`:
-
-```python
-INPUT_FILE  = 'dataset/II-Bench.json'
-OUTPUT_FILE = 'dataset/train/TFQ_II-Bench.json'
-```
-
-2. Run:
+Set `OPENAI_API_KEY` through the environment. The optional `OPENAI_API_URL` is the full chat completions endpoint. The generator sends images and annotations to that endpoint and can incur API charges. Use only data you have permission to submit.
 
 ```bash
-python construct_TFQ.py
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python dataset/construct_TFQ.py
 ```
 
-### Resumable Construction
-
-The script automatically **resumes from where it stopped** if interrupted. Already-processed image paths are tracked in the output JSON; re-running will skip them and continue from the next unprocessed image — no duplicate API calls are made.
-
-### Sorting & Reindexing
-
-After all images are processed, results are automatically:
-1. **Sorted** by image number (extracted from the filename/URL pattern `test-N`)
-2. **Reindexed** so `id` fields form a clean `0, 1, 2, ...` sequence
-
-### Sample Console Output
-
-```
-Loading data from dataset/II-Bench.json...
-Loaded 850 existing results, will skip 850 processed URLs.
-Total data: 1434, Unprocessed data: 584
-
-Processing images: 100%|██████████| 584/584 [1:45:32<00:00, 10.85s/it]
-
-All processing complete. Sorting and saving final results...
-Processing complete! Total 1434 results sorted and saved to dataset/train/TFQ_II-Bench.json
-```
-
----
-
-## Dataset Splits
-
-After construction, the full dataset (`TFQ_II-Bench.json`) is partitioned into training and evaluation sets:
-
-| Split | Purpose | Images | Questions | Notes |
-| :---- | :------- | -----: | --------: | :---- |
-| **TFQ-Data-Full** | RL training | 1,384 | 13,607 | Full training set |
-| **TFQ-Data-Lite** | Rapid experiment | 100 | 984 | Hand-curated for diversity and quality |
-| **TFQ-Bench-Full** | Evaluation | 1,434 | 14,099 | Complete benchmark (includes all images) |
-| **TFQ-Bench-Lite** | Efficient evaluation | 50 | 492 | Disjoint from TFQ-Data-Full |
-
-*Note: For detailed training protocols using TFQ-Data, please refer to [train](../train/).*
-*Note: For evaluation using TFQ-Bench, please refer to [evaluation](../evaluation/).*
+The script saves candidates to `dataset/train/TFQ_II-Bench.json`. Each record contains the image path, description, interpretation and parallel lists of statements and labels. Resuming skips completed image–interpretation pairs. Keep separate output files for separate generators.

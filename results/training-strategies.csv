@@ -1,0 +1,5 @@
+training_7b,tfq_strict_pct,mcq_pct,osq_score_1_to_5,policy_entropy
+Qwen2.5-VL-7B,28,46,2.34,1.33
+SFT,42,28,3.34,0.3
+SFT → MetaphorGRPO,56,28,3.66,0.29
+MetaphorGRPO,70,74,3.22,1.23

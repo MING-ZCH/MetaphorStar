@@ -4,7 +4,7 @@ set -x
 
 export PYTHONUNBUFFERED=1
 
-MODEL_PATH=QwenVL/Qwen2.5-VL-32B-Instruct # replace it with your local file path
+MODEL_PATH="${MODEL_PATH:-Qwen/Qwen2.5-VL-32B-Instruct}"
 
 python3 -m verl.trainer.main \
     config=examples/config.yaml \
@@ -13,7 +13,7 @@ python3 -m verl.trainer.main \
     data.format_prompt=./examples/format_prompt/TFQ-GRPO_format.jinja \
     data.max_prompt_length=5500 \
     data.max_response_length=2048 \
-    worker.actor.model.model_path=${MODEL_PATH} \
+    worker.actor.model.model_path="${MODEL_PATH}" \
     worker.rollout.tensor_parallel_size=2 \
     worker.reward.reward_type=sequential \
     worker.reward.reward_function=./examples/reward_function/TFQ-GRPO_reward.py:compute_score \

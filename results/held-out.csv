@@ -1,0 +1,4 @@
+scale,base_strict_pct,trained_strict_pct,base_proposition_pct,trained_proposition_pct
+3B,22.5,64.0,84.7,95.0
+7B,39.4,71.9,88.8,96.0
+32B,52.3,76.1,92.4,96.8

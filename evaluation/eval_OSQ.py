@@ -1,221 +1,180 @@
-# OSQ Evaluation Code
-import json
-import re
-import os
+"""Score open responses with the Figure 6 rubric. Each run is a separate request."""
+
+import argparse
 import base64
+import json
+import mimetypes
+import os
+import re
+from pathlib import Path
+from statistics import mean
+
 import requests
 from tqdm import tqdm
 
-# OSQ Scoring Prompt
-prompt_OSQ = '''
-# Role
+# Keep the wording of the English judge prompt in Figure 6(b).
+prompt_OSQ = """# Role
 You are an impartial judge who is familiar with Internet culture and memes, and is good at digging out and analyzing the deep meaning of Internet memes.
-
 ## Attention
 You are responsible for evaluating the quality of the answer provided by the model for Internet culture and memes. Your evaluation should refer to the human answer and image, and score based on the Evaluation Standard.
-
-## Evaluation Standard:
-- [1 point]: Failed to capture important elements in the image (such as text, important entities), and did not point out the emotion, domain, and rhetorical devices. Only stayed on the surface information description, lacking depth and creativity, with a huge gap from the standard answer.
-  
-- [2 points]: Able to partially capture important elements in the image, but the identification of emotion, domain, and rhetorical devices is vague. The surface information description is relatively complete, but there is a clear deficiency in digging into the deep metaphor, with a noticeable gap from the standard answer.
-  
-- [3 points]: Able to capture important elements in the image relatively well, and preliminarily point out the emotion, domain, and rhetorical devices. The surface information description is relatively accurate, with some relevance to the metaphor expressed, but there is still room for improvement in depth and creativity. Overall close to the standard answer.
-  
-- [4 points]: Able to accurately capture important elements in the image, and clearly point out the emotion, domain, and rhetorical devices. The surface information description is detailed and accurate, with relatively deep mining of the metaphor, showing certain creativity and depth. Overall consistent with the standard answer, but slightly insufficient in some details or depth.
-  
-- [5 points]: Accurately capture important elements in the image, and profoundly point out the emotion, domain, and rhetorical devices. The surface information description is comprehensive and precise, with unique insights into the metaphor, able to cleverly blend image elements with the metaphorical mood, showing extremely high creativity and depth. Highly consistent with the standard answer, showing a deep grasp of metaphor creation and cultural understanding.
-
+## Evaluation Standard
+- [1 point]: Fails to capture key elements within the image (such as text, and important entities). Does not identify emotions, domain, or rhetorical devices. Only provides a superficial description of surface-level information, lacking depth and creativity, with a significant gap from the standard answer.
+- [2 points]: Captures some key elements within the image, but the identification of emotions, domain, and rhetorical devices is vague. The description of surface-level information is relatively complete, but there is a clear deficiency in exploring deeper meanings, showing a noticeable gap from the standard answer.
+- [3 points]: Effectively captures key elements within the image and initially identifies emotions, domain, and rhetorical devices. The description of surface-level information is relatively accurate, and there is some relevant expression of deep meanings. However, there is still room for improvement in depth and creativity, and it is generally close to the standard answer.
+- [4 points]: Accurately captures key elements within the image and clearly identifies emotions, domain, and rhetorical devices. The description of surface-level information is detailed and precise, with a relatively deep exploration of deep meanings, demonstrating a certain level of creativity and depth. It is largely consistent with the standard answer but may have minor deficiencies in some details or depth.
+- [5 points]: Accurately and precisely captures key elements within the image and profoundly identifies emotions, domain, and rhetorical devices. The description of surface-level information is comprehensive and precise, with unique insights into deep meanings, skillfully integrating image elements with metaphorical implications. It demonstrates exceptional creativity and depth, is highly consistent with the standard answer, and shows a profound grasp of metaphor creation and cultural understanding.
 ## Standrad Answer:
-human answer: {}
-
+Human answer: {}
 ## Constraints
 - Avoid any position biases and be as objective as possible
 - Do not allow the length of the descriptions to influence your evaluation
-- Output your final directly by strictly following this format: "[ratings]"
-
-## Example:
-Input: model answer   
-Output: [x points]
-
+- Output your final verdict by strictly following this format: "[ratings]"
 ## Solve:
-model answer: {}
-'''
+Model answer: {}"""
+MODEL = "gpt-4o-2024-11-20"
+
 
 def encode_image(image_path):
-    """Encode image to base64"""
-    with open(image_path, "rb") as image_file:
-        return base64.b64encode(image_file.read()).decode("utf-8")
+    return base64.b64encode(Path(image_path).read_bytes()).decode("ascii")
+
 
 def GPT_OSQ_EN(url, prompt, explanation, image_implication):
-    """Score English answer using GPT-4"""
-    base64_image = encode_image(url)
-    messages = [
-        {"role": "user", "content": [
-            {"type": "text", "text": prompt.format(explanation, image_implication)},
-            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{base64_image}", "detail": "high"}}
-        ]}
+    key = os.environ.get("OPENAI_API_KEY")
+    if not key:
+        raise ValueError("Set OPENAI_API_KEY to request judgments.")
+    endpoint = os.environ.get("OPENAI_API_URL", "https://api.openai.com/v1/chat/completions")
+    mime = mimetypes.guess_type(str(url))[0] or "image/jpeg"
+    image = f"data:{mime};base64,{encode_image(url)}"
+    content = [
+        {"type": "text", "text": prompt.format(explanation, image_implication)},
+        {"type": "image_url", "image_url": {"url": image, "detail": "high"}},
     ]
-    api_key = "xxx"  # Replace with your actual API key
-    proxy_api_url = 'xxx'  # Replace with your actual proxy API URL
-    headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {api_key}'}
-    data = {'model': 'gpt-4o-2024-11-20', 'messages': messages, 'temperature': 0, 'top_p': 0.9}
-    response = requests.post(proxy_api_url, headers=headers, json=data)
-    score = response.json()["choices"][0]["message"]["content"]
-    return score
+    payload = {"model": MODEL, "messages": [{"role": "user", "content": content}],
+               "temperature": 0, "top_p": 0.9}
+    response = requests.post(endpoint, headers={"Authorization": f"Bearer {key}"},
+                             json=payload, timeout=120)
+    response.raise_for_status()
+    return response.json()["choices"][0]["message"]["content"]
+
 
 def GPT_OSQ_ZH(url, prompt, metaphorical_meaning, explanation, image_implication):
-    """Score Chinese answer using GPT-4"""
-    base64_image = encode_image(url)
-    human_answer = metaphorical_meaning + ';' + explanation
-    messages = [
-        {"role": "user", "content": [
-            {"type": "text", "text": prompt.format(human_answer, image_implication)},
-            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{base64_image}", "detail": "high"}}
-        ]}
-    ]
-    api_key = "xxx"  # Replace with your actual API key
-    proxy_api_url = 'xxx'  # Replace with your actual proxy API URL
-    headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {api_key}'}
-    data = {'model': 'gpt-4o-2024-11-20', 'messages': messages, 'temperature': 0, 'top_p': 0.9}
-    response = requests.post(proxy_api_url, headers=headers, json=data)
-    score = response.json()["choices"][0]["message"]["content"]
-    return score
+    return GPT_OSQ_EN(url, prompt, f"{metaphorical_meaning};{explanation}", image_implication)
 
-def run_evaluation(data_path, output_path, language='en'):
-    """
-    Run OSQ evaluation
-    
-    Args:
-    data_path: Path to input data JSON file
-    output_path: Path to output result JSON file
-    language: Language type, 'en' or 'zh'
-    """
-    # Read main dataset
-    with open(data_path, 'r', encoding='utf-8') as f:
-        data = json.load(f)
-    
-    # Check if result file exists, if so read existing data
-    if os.path.exists(output_path):
-        with open(output_path, 'r', encoding='utf-8') as f:
-            results = json.load(f)
-        
-        # Create set of processed URLs for quick lookup
-        processed_urls = {result['url'] for result in results}
-        print(f"Processed {len(processed_urls)} images")
-    else:
-        results = []
-        processed_urls = set()
-        print("No existing result file found, starting from scratch")
-    
-    # Iterate through all data with progress bar
-    for idx, item in enumerate(tqdm(data, desc="Processing images")):
-        try:
-            url = item['Image_URL']
-            
-            # Check if this URL has been processed
-            if url in processed_urls:
-                print(f"Skipping processed image: {url}")
-                continue
-            
-            explanation = item['Ground_Truth']
-            print(explanation)
-            image_implication = item['Model_Output']
-            
-            # Select scoring function based on language
-            if language == 'zh':
-                metaphorical_meaning = item.get('Metaphorical_Meaning', '')
-                score = GPT_OSQ_ZH(url, prompt_OSQ, metaphorical_meaning, explanation, image_implication)
+
+def parse_rating(raw):
+    """Accept [4], [4 points] or a bare 4. Invalid judgments must not become zeros."""
+    match = re.fullmatch(r"(?:\[\s*([1-5])(?:\s+points?)?\s*\]|([1-5]))",
+                         str(raw).strip(), flags=re.IGNORECASE)
+    if not match:
+        raise ValueError("Expected a single rating from 1 to 5. Rerun to resume.")
+    return int(match[1] or match[2])
+
+
+def _entry_id(item):
+    value = item.get("Entry_ID", item["Image_URL"])
+    if isinstance(value, bool) or not isinstance(value, (str, int)) or not str(value).strip():
+        raise ValueError("Supply a nonempty Entry_ID for each interpretation.")
+    return value
+
+
+def _save(path, results):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp.replace(path)
+
+
+def run_evaluation(data_path, output_path, language="en", runs=1):
+    """Resume validated judgments. Pass runs=3 for the paper protocol."""
+    source, target = Path(data_path), Path(output_path)
+    if source.resolve() == target.resolve() or runs < 1 or language not in {"en", "zh"}:
+        raise ValueError("Check the output path, run count and language.")
+    data = json.loads(source.read_text(encoding="utf-8"))
+    if not isinstance(data, list) or not data:
+        raise ValueError("Expected a nonempty JSON array.")
+    ids = [_entry_id(item) for item in data]
+    if len(set(ids)) != len(ids):
+        raise ValueError("Duplicate item. Use a unique Entry_ID for each interpretation.")
+    saved = json.loads(target.read_text(encoding="utf-8")) if target.exists() else []
+    previous = {row.get("Entry_ID", row["url"]): row for row in saved}
+    if len(previous) != len(saved) or not previous.keys() <= set(ids):
+        raise ValueError("Output contains duplicate or unrelated entries. Choose a fresh path.")
+
+    results = []
+    for idx, (entry_id, item) in enumerate(zip(ids, data)):
+        url, reference, answer = item["Image_URL"], item["Ground_Truth"], item["Model_Output"]
+        if language == "zh":
+            reference = item.get("Metaphorical_Meaning", "") + ";" + reference
+        row = {"id": idx, "Entry_ID": entry_id, "url": url, "human_answer": reference,
+               "model_answer": answer, "language": language, "judge": MODEL, "runs": runs,
+               "ratings": []}
+        old = previous.get(entry_id)
+        if old is not None:
+            for key in ("url", "human_answer", "model_answer", "language", "judge"):
+                if old.get(key, row[key]) != row[key]:
+                    raise ValueError(f"Entry {entry_id} changed. Choose a fresh output path.")
+            if "ratings" not in old:
+                if runs != 1:
+                    raise ValueError("Use a fresh file for the three-run protocol with the new rubric.")
+                row["ratings"] = [parse_rating(old["score"])]
             else:
-                score = GPT_OSQ_EN(url, prompt_OSQ, explanation, image_implication)
-            
-            print(score)
-            print("------")
-            
-            # Store results
-            result = {
-                'id': idx,
-                'url': url,
-                'human_answer': explanation,
-                'model_answer': image_implication,
-                'score': score
-            }
-            
-            # Add result to list
-            results.append(result)
-            processed_urls.add(url)  # Add URL to processed set
-            
-            # Write updated results to JSON file
-            with open(output_path, 'w', encoding='utf-8') as f:
-                json.dump(results, f, ensure_ascii=False, indent=4)
-        
-        except Exception as e:
-            # Handle exceptions
-            print(f'Error processing image {url}: {e}')
-            continue
-    
+                if old.get("runs") != runs or len(old["ratings"]) > runs:
+                    raise ValueError("Run count changed. Choose a fresh output path.")
+                row["ratings"] = [parse_rating(v) for v in old["ratings"]]
+            if len(row["ratings"]) == runs:
+                row["score"] = mean(row["ratings"])
+        results.append(row)
+
+    for row in tqdm(results, desc="Scoring open responses"):
+        while len(row["ratings"]) < runs:
+            rating = GPT_OSQ_EN(row["url"], prompt_OSQ, row["human_answer"], row["model_answer"])
+            row["ratings"].append(parse_rating(rating))
+            if len(row["ratings"]) == runs:
+                row["score"] = mean(row["ratings"])
+            _save(target, results)
+    _save(target, results)
     return results
 
+
 def calculate_average_score(results_path, output_txt_path):
-    """
-    Calculate average score and save results
-    
-    Args:
-    results_path: Path to scoring result JSON file
-    output_txt_path: Path to output text file
-    """
-    # Read JSON file
-    with open(results_path, 'r', encoding='utf-8') as file:
-        data = json.load(file)
-    
-    count = 0
-    total_score = 0
-    
-    # Iterate through each instance, accumulate score and count
-    for instance in data:
-        count += 1
-        score_str = instance.get('score', '[]')
-        score_match = re.search(r'\d+', score_str)
-        score = int(score_match.group()) if score_match else 0
-        total_score += score
-    
-    # Calculate overall average score
-    average_score = total_score / count if count > 0 else 0
-    print(f'Overall average score: {average_score:.2f}, total {count} instances')
-    
-    summary = f"Overall average score: {average_score:.2f}, total {count} instances"
-    
-    # Save results to file
-    with open(output_txt_path, 'w', encoding='utf-8') as f:
-        json.dump(summary, f, ensure_ascii=False, indent=4)
-    
-    return average_score, count
+    source, summary = Path(results_path), Path(output_txt_path)
+    if source.resolve() == summary.resolve():
+        raise ValueError("Keep scores and the summary in separate files.")
+    rows = json.loads(source.read_text(encoding="utf-8"))
+    scores = []
+    for row in rows:
+        if "ratings" in row:
+            if not row["ratings"] or len(row["ratings"]) != row["runs"]:
+                raise ValueError("Incomplete judgments. Resume scoring before reporting the mean.")
+            scores.append(mean(parse_rating(v) for v in row["ratings"]))
+        else:
+            scores.append(parse_rating(row["score"]))
+    if not scores:
+        raise ValueError("No judgments to summarize.")
+    average = mean(scores)
+    message = f"OSQ mean: {average:.2f}/5 across {len(scores)} items"
+    print(message)
+    summary.parent.mkdir(parents=True, exist_ok=True)
+    summary.write_text(message + "\n", encoding="utf-8")
+    return average, len(scores)
+
 
 def main():
-    """Main function"""
-    # ⭐⭐⭐ Set paths ⭐⭐⭐
-    os.chdir('evaluation')
-    
-    # Input/Output paths
-    input_path = 'evaluation/OSQ/eval_result.json'
-    output_score_path = 'experiment/en/OSQ/eval_result_score.json'
-    output_summary_path = 'results/en/OSQ/answer_eval_result_score.txt'
-    
-    # Language setting: 'en' or 'zh'
-    language = 'en'
-    
-    # Run evaluation
-    print("Starting OSQ evaluation...")
-    results = run_evaluation(input_path, output_score_path, language)
-    
-    # Calculate and save average score
-    print("\nCalculating average score...")
-    average_score, count = calculate_average_score(output_score_path, output_summary_path)
-    
-    print(f"\nEvaluation completed!")
-    print(f"Overall average score: {average_score:.2f}")
-    print(f"Number of evaluated instances: {count}")
-    print(f"Scoring results saved to: {output_score_path}")
-    print(f"Summary saved to: {output_summary_path}")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("predictions", type=Path, nargs="?",
+                        default=Path(__file__).with_name("OSQ") / "eval_result.json")
+    parser.add_argument("--runs", type=int, default=1,
+                        help="Judgments per response. The paper uses 3. Each request may incur costs.")
+    parser.add_argument("--language", choices=("en", "zh"), default="en")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    scores = args.output or args.predictions.with_suffix(".scores.json")
+    summary = scores.with_suffix(".txt")
+    if len({path.resolve() for path in (args.predictions, scores, summary)}) != 3:
+        parser.error("Input, scores and summary must use distinct file paths.")
+    run_evaluation(args.predictions, scores, args.language, args.runs)
+    calculate_average_score(scores, summary)
+
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,4 @@
+training_7b,propositions,tfq_strict_pct,mcq_pct,osq_score_1_to_5
+Small,~100,48,64,3.04
+Lite,984,70,74,3.22
+Full,13607,84,74,3.48

@@ -3,7 +3,6 @@ TFQ (True/False Question) Dataset Construction
 This script generates True/False questions based on images and their descriptions.
 """
 
-from openai import OpenAI
 import base64
 import requests
 import json
@@ -55,12 +54,12 @@ A list of true or false questions, with the correct answer attached to each ques
 5. [F]: The position of the fawn in the forest suggests its isolation from nature, as it is surrounded by trees and appears isolated and helpless.
 
 ## Solve:
-Image description: {}
+Image description and reference interpretation: {}
 """
 
 # API Configuration
-API_KEY = "xxx"  # Replace with your actual API key
-PROXY_API_URL = "xxx"  # Replace with your actual proxy API URL
+API_KEY = os.environ.get("OPENAI_API_KEY")
+PROXY_API_URL = os.environ.get("OPENAI_API_URL", "https://api.openai.com/v1/chat/completions")
 MODEL_NAME = "gpt-4.1"
 
 # Retry Configuration
@@ -73,10 +72,10 @@ RETRY_DELAY = 3  # seconds
 def encode_image(image_path: str) -> str:
     """
     Encode image to base64 string.
-    
+
     Args:
         image_path: Path to the image file
-        
+
     Returns:
         Base64 encoded string of the image
     """
@@ -87,15 +86,15 @@ def encode_image(image_path: str) -> str:
 def retry_on_failure(func, max_retries: int = MAX_RETRIES, retry_delay: int = RETRY_DELAY):
     """
     Retry decorator for API calls.
-    
+
     Args:
         func: Function to retry
         max_retries: Maximum number of retry attempts
         retry_delay: Delay between retries in seconds
-        
+
     Returns:
         Result from the function if successful
-        
+
     Raises:
         Exception: If all retry attempts fail
     """
@@ -114,16 +113,16 @@ def retry_on_failure(func, max_retries: int = MAX_RETRIES, retry_delay: int = RE
 def parse_true_false_questions(text: str) -> List[Dict[str, str]]:
     """
     Parse true/false questions from text response.
-    
+
     Args:
         text: Raw text containing questions in format "[T/F]: question"
-        
+
     Returns:
         List of dictionaries with 'question' and 'answer' keys
     """
     lines = text.strip().split('\n')
     questions_data = []
-    
+
     for line in lines:
         match = re.match(r'\d+\.\s*\[([TF])\]:\s*(.*)', line)
         if match:
@@ -131,17 +130,17 @@ def parse_true_false_questions(text: str) -> List[Dict[str, str]]:
                 'question': match.group(2),
                 'answer': match.group(1)
             })
-    
+
     return questions_data
 
 
 def extract_test_number(url: str) -> int:
     """
     Extract test number from URL for sorting.
-    
+
     Args:
         url: URL string containing "test-X" pattern
-        
+
     Returns:
         Test number as integer, or infinity if not found
     """
@@ -154,11 +153,11 @@ def extract_test_number(url: str) -> int:
 def get_image_description(prompt: str, image_path: str) -> str:
     """
     Get image description from GPT model.
-    
+
     Args:
         prompt: Prompt for image description
         image_path: Path to the image file
-        
+
     Returns:
         Image description text
     """
@@ -178,34 +177,34 @@ def get_image_description(prompt: str, image_path: str) -> str:
             ]
         }
     ]
-    
+
     headers = {
         'Content-Type': 'application/json',
         'Authorization': f'Bearer {API_KEY}'
     }
-    
+
     data = {
         'model': MODEL_NAME,
         'messages': messages,
         'temperature': 0.7,
         'top_p': 0.9
     }
-    
-    response = requests.post(PROXY_API_URL, headers=headers, json=data)
+
+    response = requests.post(PROXY_API_URL, headers=headers, json=data, timeout=120)
     response.raise_for_status()
-    
+
     return response.json()["choices"][0]["message"]["content"]
 
 
 def generate_questions(image_path: str, prompt: str, image_implication: str) -> List[Dict[str, str]]:
     """
     Generate true/false questions based on image and description.
-    
+
     Args:
         image_path: Path to the image file
         prompt: Prompt template for question generation
         image_implication: Image metaphorical meaning/implication
-        
+
     Returns:
         List of generated questions with answers
     """
@@ -225,24 +224,27 @@ def generate_questions(image_path: str, prompt: str, image_implication: str) -> 
             ]
         }
     ]
-    
+
     headers = {
         'Content-Type': 'application/json',
         'Authorization': f'Bearer {API_KEY}'
     }
-    
+
     data = {
         'model': MODEL_NAME,
         'messages': messages,
         'temperature': 0.5,
         'top_p': 0.9
     }
-    
-    response = requests.post(PROXY_API_URL, headers=headers, json=data)
+
+    response = requests.post(PROXY_API_URL, headers=headers, json=data, timeout=120)
     response.raise_for_status()
-    
+
     raw_content = response.json()["choices"][0]["message"]["content"]
-    return parse_true_false_questions(raw_content)
+    proposals = parse_true_false_questions(raw_content)
+    if not proposals:
+        raise ValueError("No labeled statements returned by the generator.")
+    return proposals
 
 
 # ======================== Main Processing Functions ========================
@@ -250,30 +252,30 @@ def generate_questions(image_path: str, prompt: str, image_implication: str) -> 
 def load_existing_results(result_file: str) -> tuple[List[Dict], set]:
     """
     Load existing results from file if it exists.
-    
+
     Args:
         result_file: Path to the results JSON file
-        
+
     Returns:
-        Tuple of (results list, set of processed URLs)
+        Tuple of (results list, set of processed (image path, reference) pairs)
     """
     results = []
     processed_urls = set()
-    
+
     if os.path.exists(result_file):
         with open(result_file, 'r', encoding='utf-8') as f:
             results = json.load(f)
             for item in results:
-                processed_urls.add(item['url'])
-        print(f"Loaded {len(results)} existing results, will skip {len(processed_urls)} processed URLs.")
-    
+                processed_urls.add((item['url'], item['image_implication']))
+        print(f"Loaded {len(results)} existing results, will skip {len(processed_urls)} processed entries.")
+
     return results, processed_urls
 
 
 def save_results(results: List[Dict], result_file: str):
     """
     Save results to JSON file.
-    
+
     Args:
         results: List of result dictionaries
         result_file: Path to save the results
@@ -285,36 +287,38 @@ def save_results(results: List[Dict], result_file: str):
 def process_single_item(item: Dict, idx: int) -> Optional[Dict]:
     """
     Process a single data item to generate TFQ.
-    
+
     Args:
         item: Data item containing image path and metadata
         idx: Index of the item
-        
+
     Returns:
         Result dictionary or None if processing fails
     """
     url = item['local_path']
-    
+
     try:
-        # Get image description with retry logic
+        # Prefer the source annotation. Only request a description if it is missing.
         print(f"\nProcessing image {idx}: {url}")
-        image_dep = retry_on_failure(
+        image_dep = item['meta_data'].get('description') or retry_on_failure(
             lambda: get_image_description(PROMPT_IMAGE_DESCRIPTION, url)
         )
         print(f"Image description: {image_dep[:100]}...")
         print('-' * 50)
-        
+
         # Get image implication from metadata
         image_implication = item['meta_data']['explanation']
         print(f"Image implication: {image_implication[:100]}...")
         print('-' * 50)
-        
+
         # Generate questions with retry logic
         questions = retry_on_failure(
-            lambda: generate_questions(url, PROMPT_TFQ_GENERATION, image_implication)
+            lambda: generate_questions(
+                url, PROMPT_TFQ_GENERATION, f"{image_dep}\nReference interpretation: {image_implication}"
+            )
         )
         print(f"Generated {len(questions)} questions")
-        
+
         # Organize result
         result = {
             'id': idx,
@@ -326,9 +330,9 @@ def process_single_item(item: Dict, idx: int) -> Optional[Dict]:
                 'answers': [q['answer'] for q in questions]
             }
         }
-        
+
         return result
-        
+
     except Exception as e:
         print(f'Error processing image {url}: {e}')
         return None
@@ -337,20 +341,20 @@ def process_single_item(item: Dict, idx: int) -> Optional[Dict]:
 def sort_and_reindex_results(results: List[Dict]) -> List[Dict]:
     """
     Sort results by test number and reindex IDs.
-    
+
     Args:
         results: List of result dictionaries
-        
+
     Returns:
         Sorted and reindexed results
     """
     # Sort by test number extracted from URL
     results.sort(key=lambda x: extract_test_number(x['url']))
-    
+
     # Regenerate IDs
     for new_id, item in enumerate(results):
         item['id'] = new_id
-    
+
     return results
 
 
@@ -361,7 +365,7 @@ def build_tfq_dataset(
 ):
     """
     Main function to build TFQ dataset.
-    
+
     Args:
         input_file: Path to input JSON file containing image data
         output_file: Path to output JSON file for results
@@ -370,34 +374,34 @@ def build_tfq_dataset(
     print(f"Loading data from {input_file}...")
     with open(input_file, 'r', encoding='utf-8') as f:
         data = json.load(f)
-    
+
     # Load existing results if any
     results, processed_urls = load_existing_results(output_file)
-    
+
     # Filter unprocessed items
     unprocessed_data = [
         item for item in data
-        if item.get('local_path') and item.get('local_path') not in processed_urls
+        if item.get('local_path') and (item['local_path'], item['meta_data']['explanation']) not in processed_urls
     ]
-    
+
     print(f"Total data: {len(data)}, Unprocessed data: {len(unprocessed_data)}")
-    
+
     # Process each item
     for idx, item in enumerate(tqdm(unprocessed_data, desc="Processing images")):
         result = process_single_item(item, len(results) + idx)
-        
+
         if result is not None:
             results.append(result)
-            
+
             # Save progress after each successful processing
             if save_progress:
                 save_results(results, output_file)
-    
+
     # Final sorting and saving
     print("\nAll processing complete. Sorting and saving final results...")
     results = sort_and_reindex_results(results)
     save_results(results, output_file)
-    
+
     print(f"Processing complete! Total {len(results)} results sorted and saved to {output_file}")
 
 
@@ -405,13 +409,15 @@ def build_tfq_dataset(
 
 def main():
     """Main entry point for the script."""
+    if not API_KEY:
+        raise SystemExit("Set OPENAI_API_KEY before generating proposals.")
     # Configuration
     INPUT_FILE = 'dataset/II-Bench.json'
     OUTPUT_FILE = 'dataset/train/TFQ_II-Bench.json'
-    
+
     # Ensure output directory exists
     os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
-    
+
     # Build dataset
     build_tfq_dataset(INPUT_FILE, OUTPUT_FILE)
 
