@@ -10,9 +10,11 @@ A princess kisses a frog. The frog stays a frog. A heart appears between them. A
 
 We turn a human interpretation into short true–false statements about the image. Each statement gives the model a separate training signal. With **984 statements from 100 images**, MetaphorStar-7B improves from **28% to 70%** on strict true–false accuracy, from **46% to 74%** on six-way questions and from **2.34 to 3.22 out of 5** on open responses.
 
-[![MetaphorStar method. II-Bench annotations yield verified statements. MetaphorGRPO samples five responses per prompt and rewards the label and format separately. The bottom panel compares direct RL and supervised warmup at 7B.](assets/MetaphorStar-Fig2.png)](assets/MetaphorStar-Fig2.pdf)
+[![The MetaphorStar training loop, Qwen3-VL-8B before and after training, 7B transfer and supervised warmup.](assets/MetaphorStar-Fig2.png)](assets/MetaphorStar-Fig2.pdf)
 
-*Method overview.* The comic by Rémi Lascault is a held-out example from Figure 1. The five responses illustrate the reward calculation. The 7B comparison uses Table 9 and Section 6.5. [PDF](assets/MetaphorStar-Fig2.pdf) · [4K PNG](assets/MetaphorStar-Fig2.png) · [Original Figure 2](https://openreview.net/pdf?id=O2ZUx1KvnA#page=4)
+The pixel art adapts [Rémi Lascault’s comic](assets/frog-prince.jpg) from Figure 1, a held-out example. The five answers illustrate how the reward works. On **Qwen3-VL-8B**, strict accuracy rises from **44% to 74%**. In the separate **7B** transfer study, visual reasoning gains 3.1 points on average and visual understanding gains 0.3. [Tables 5 and 6](https://openreview.net/pdf?id=O2ZUx1KvnA#page=6) give the full comparison.
+
+[PDF](assets/MetaphorStar-Fig2.pdf) · [4K PNG](assets/MetaphorStar-Fig2.png) · [Original Figure 2](https://openreview.net/pdf?id=O2ZUx1KvnA#page=4)
 
 ## Using the release
 
