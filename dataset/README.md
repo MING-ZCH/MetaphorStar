@@ -2,6 +2,8 @@
 
 A statement asks about one detail of an image or one part of its interpretation. A reference answer is either `T` or `F`. An **entry** pairs an image with a specific interpretation. Two entries can therefore share an image.
 
+[Splits and image counts](../assets/tables/MetaphorStar-Table02.pdf) · [Question statistics](../assets/tables/MetaphorStar-Table12.pdf) · [All 18 claims for the comic](../assets/tables/MetaphorStar-Table21.pdf)
+
 ## Downloads
 
 The release keeps its original Hugging Face identifiers so existing training commands continue to work.

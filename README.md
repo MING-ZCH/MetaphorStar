@@ -6,17 +6,15 @@
 
 **[ICLR 2027](https://openreview.net/forum?id=O2ZUx1KvnA)** · [Paper](https://openreview.net/pdf?id=O2ZUx1KvnA) · [Project page](https://metaphorstar.github.io/) · [Models and data](https://huggingface.co/collections/MING-ZCH/metaphorstar) · [Earlier preprint](https://arxiv.org/abs/2602.10575)
 
+[Figures and tables](https://metaphorstar.github.io/figures.html) · [Download the complete collection](assets/MetaphorStar-Figures-and-Tables.pdf)
+
 A princess kisses a frog. The frog stays a frog. A heart appears between them. A model that knows the fairy tale can still invent a prince or miss what the heart means.
 
+[![The frog stays a frog. A heart above the pair suggests affection. Four true–false questions separate perception from interpretation. Comic by Rémi Lascault.](assets/Teaser.png)](assets/MetaphorStar-Fig1.pdf)
+
+[Figure 1 · PDF](assets/MetaphorStar-Fig1.pdf) · [4K PNG](assets/Teaser.png) · [All 18 statements](assets/tables/MetaphorStar-Table21.pdf) · [Try the questions](https://metaphorstar.github.io/#comic-quiz)
+
 We turn a human interpretation into short true–false statements about the image. Each statement gives the model a separate training signal. With **984 statements from 100 images**, MetaphorStar-7B improves from **28% to 70%** on strict true–false accuracy, from **46% to 74%** on six-way questions and from **2.34 to 3.22 out of 5** on open responses.
-
-[![The MetaphorStar training loop, Qwen3-VL-8B before and after training, MMMU test results at 7B and 32B, and the 7B warmup study.](assets/MetaphorStar-Fig2.png)](assets/MetaphorStar-Fig2.pdf)
-
-[Rémi Lascault’s comic](assets/frog-prince.jpg) is the held-out example in Figure 1. The five sample answers illustrate the reward. **MetaphorBench-Lite** tests 50 entries. **High-Level Bench-EN** asks about those same entries using multiple choice and open responses. Of the 1,434 entries in the Full pool, [1,236 are held out](https://openreview.net/pdf?id=O2ZUx1KvnA#page=7) from Lite training.
-
-On **Qwen3-VL-8B**, strict accuracy rises from **44% to 74%**. In a separate experiment with Qwen2.5-VL, **MMMU (test)** rises from 42.0 to 48.8 at 7B and from 33.6 to 49.8 at 32B. At 7B, the average gain is 3.1 points across ten visual reasoning scores and 0.3 across fourteen visual understanding scores. [Tables 5 and 6](https://openreview.net/pdf?id=O2ZUx1KvnA#page=6) give the full comparison.
-
-[PDF](assets/MetaphorStar-Fig2.pdf) · [4K PNG](assets/MetaphorStar-Fig2.png) · [Original Figure 2](https://openreview.net/pdf?id=O2ZUx1KvnA#page=4)
 
 ## Using the release
 
@@ -29,6 +27,14 @@ On **Qwen3-VL-8B**, strict accuracy rises from **44% to 74%**. In a separate exp
 | Compare models | [Interactive results](https://metaphorstar.github.io/#experiments) · [Tables, figures and CSVs](results/README.md) |
 
 ## Method
+
+[![The MetaphorStar training loop, Qwen3-VL-8B before and after training, MMMU test results at 7B and 32B, and the 7B warmup study.](assets/MetaphorStar-Fig2.png)](assets/MetaphorStar-Fig2.pdf)
+
+[Rémi Lascault’s comic](assets/frog-prince.jpg) is the held-out example in Figure 1. The five sample answers illustrate the reward. **MetaphorBench-Lite** tests 50 entries. **High-Level Bench-EN** asks about those same entries using multiple choice and open responses. Of the 1,434 entries in the Full pool, [1,236 are held out](https://openreview.net/pdf?id=O2ZUx1KvnA#page=7) from Lite training.
+
+On **Qwen3-VL-8B**, strict accuracy rises from **44% to 74%**. In a separate experiment with Qwen2.5-VL, **MMMU (test)** rises from 42.0 to 48.8 at 7B and from 33.6 to 49.8 at 32B. At 7B, the average gain is 3.1 points across ten visual reasoning scores and 0.3 across fourteen visual understanding scores. [Tables 5 and 6](https://openreview.net/pdf?id=O2ZUx1KvnA#page=6) give the full comparison.
+
+[PDF](assets/MetaphorStar-Fig2.pdf) · [4K PNG](assets/MetaphorStar-Fig2.png) · [Original Figure 2](https://openreview.net/pdf?id=O2ZUx1KvnA#page=4)
 
 **MetaphorQA.** A vision-language model can describe a kiss without understanding why the ending is unexpected. We start from the image description and human interpretation in II-Bench. Several models draft claims about visible details, implications and plausible misreadings. We cross-check labels and review the statements by hand.
 
@@ -46,15 +52,17 @@ All three checkpoints start from Qwen2.5-VL and train on the same 984 true–fal
 | [MetaphorStar-7B](https://huggingface.co/MING-ZCH/MetaphorStar-7B) | 28% → **70%** | 46% → **74%** | 2.34 → **3.22** |
 | [MetaphorStar-32B](https://huggingface.co/MING-ZCH/MetaphorStar-32B) | 56% → **74%** | 62% → **78%** | 3.08 → **3.94** |
 
-The [full comparison](results/metaphorbench.csv) includes 32 baselines and five models trained with MetaphorGRPO. At 74% strict TFQ accuracy, MetaphorStar-32B ties Qwen3-VL-8B trained with the same method. Its open-response score of 3.94 is the highest observed. Gemini-3.1-Pro leads on multiple choice at 88%.
+The [full comparison](assets/tables/MetaphorStar-Table19.pdf) ([CSV](results/metaphorbench.csv)) includes 32 baselines and five models trained with MetaphorGRPO. At 74% strict TFQ accuracy, MetaphorStar-32B ties Qwen3-VL-8B trained with the same method. Its open-response score of 3.94 is the highest observed. Gemini-3.1-Pro leads on multiple choice at 88%.
 
 The TFQ difference between MetaphorStar-32B and Qwen3.8-Max is **two items out of 50** (37 vs. 35, McNemar p ≥ 0.50). The small open-response gap is also within sampling noise. On a [larger held-out evaluation](results/held-out.csv) of 1,236 entries, 7B improves from 39.4% to 71.9% in strict accuracy and from 88.8% to 96.0% per statement.
+
+[Model sizes](assets/MetaphorStar-Fig4.pdf) · [Main comparison](assets/tables/MetaphorStar-Table05.pdf) · [Paired tests](assets/tables/MetaphorStar-Table13.pdf) · [Visual benchmarks](assets/tables/MetaphorStar-Table06.pdf)
 
 ### Transfer to new images and tasks
 
 On GoFigure, 7B accuracy rises from 73.0% to 80.8%. Removing the images lowers the trained model’s score to 62.6%. Pairing each statement with the wrong image lowers it further to 54.4%. On the Chinese CII-Bench, six-way accuracy improves from 42.5% to 51.4% after training on English statements.
 
-<p align="center"><a href="assets/external-transfer.png"><img src="assets/external-transfer.png" alt="Accuracy on GoFigure and CII-Bench, plus the 7B image controls on GoFigure." width="740"></a></p>
+<p align="center"><a href="assets/MetaphorStar-Fig3.pdf"><img src="assets/external-transfer.png" alt="Accuracy on GoFigure and CII-Bench, plus the 7B image controls on GoFigure." width="740"></a></p>
 
 Across [ten visual reasoning scores](results/visual-benchmarks.csv), the 7B average increases from 32.4 to 35.5. MathVerse improves by 6.2 points and LogicVista by 3.1. The average across 14 visual understanding scores changes little, from 72.4 to 72.7.
 
@@ -67,11 +75,11 @@ Across [ten visual reasoning scores](results/visual-benchmarks.csv), the 7B aver
 | SFT → MetaphorGRPO | 0.29 | 56% | 28% | **3.66** |
 | Direct MetaphorGRPO | 1.23 | **70%** | **74%** | 3.22 |
 
-<p align="center"><a href="assets/policy-entropy.jpg"><img src="assets/policy-entropy.jpg" alt="Policy entropy during direct RL and RL after supervised warmup, Figure 5." width="620"></a></p>
+<p align="center"><a href="assets/MetaphorStar-Fig5.pdf"><img src="assets/MetaphorStar-Fig5.png" alt="Policy entropy during direct RL and RL after supervised warmup, Figure 5." width="620"></a></p>
 
 We call this pattern the **SFT Curse**. In this experiment, the policy became less diverse after imitating one teacher, and subsequent RL did not restore its entropy. Some longer answers offered conflicting interpretations. A judge that rewards detail may give such answers high marks even when they contain mistakes. The result is specific to this teacher and training setup.
 
-[Data scaling](assets/Data_Scaling.png) · [Other backbones](assets/Different_Architecture.png) · [Training strategies](assets/Different_Training_Strategy.png) · [All figures and result tables](results/README.md)
+[Data scaling](assets/tables/MetaphorStar-Table08.pdf) · [Other backbones](assets/MetaphorStar-Fig7.pdf) · [Training strategies](assets/tables/MetaphorStar-Table09.pdf) · [Token entropy](assets/MetaphorStar-Fig8.pdf) · [All figures and result tables](results/README.md)
 
 ## News
 

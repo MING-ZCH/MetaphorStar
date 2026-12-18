@@ -2,6 +2,8 @@
 
 The [main experiments](https://openreview.net/pdf?id=O2ZUx1KvnA#page=5) train Qwen2.5-VL directly on 984 true–false questions from 100 images. MetaphorGRPO uses the standard GRPO objective. The task-specific components are the statement-level supervision, the response template and the two-part reward.
 
+[Training diagram](../assets/MetaphorStar-Fig2.pdf) · [Training prompt](../assets/tables/MetaphorStar-Table04.pdf) · [Hyperparameters](../assets/tables/MetaphorStar-Table18.pdf)
+
 ## Run a training job
 
 The training code builds on [EasyR1](https://github.com/hiyouga/EasyR1) and [verl](https://github.com/volcengine/verl). Use a separate Linux GPU environment with compatible versions of CUDA, PyTorch, FlashAttention and vLLM. The training dependencies are in [requirements.txt](requirements.txt).

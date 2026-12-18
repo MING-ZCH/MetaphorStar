@@ -10,6 +10,8 @@ The main experiment evaluates the same **50 entries** in three formats. Metaphor
 
 [Evaluation protocol](https://openreview.net/pdf?id=O2ZUx1KvnA#page=21) · [Judge rubric](https://openreview.net/pdf?id=O2ZUx1KvnA#page=20) · [All 37 model results](../results/metaphorbench.csv)
 
+[Scoring rubric and judge prompt](../assets/MetaphorStar-Fig6.pdf) · [Paired significance tests](../assets/tables/MetaphorStar-Table13.pdf) · [Image controls](../assets/tables/MetaphorStar-Table15.pdf)
+
 ## Input
 
 Run the commands from the repository root. Each prediction file is a JSON array. Use the following fields for TFQ and MCQ.
