@@ -1,8 +1,8 @@
 # Training with MetaphorGRPO
 
-The [main experiments](https://openreview.net/pdf?id=O2ZUx1KvnA#page=5) train Qwen2.5-VL directly on 984 true–false questions from 100 images. MetaphorGRPO uses the standard GRPO objective. The task-specific components are the statement-level supervision, the response template and the two-part reward.
+The [main experiments](https://arxiv.org/pdf/2602.10575v2#page=5) train Qwen2.5-VL directly on 984 true–false questions from 100 images. MetaphorGRPO uses the standard GRPO objective. The task-specific components are the statement-level supervision, the response template and the two-part reward.
 
-[Training diagram](../assets/MetaphorStar-Fig2.pdf) · [Training prompt](../assets/tables/MetaphorStar-Table04.pdf) · [Hyperparameters](../assets/tables/MetaphorStar-Table18.pdf)
+[Training diagram](../assets/MetaphorStar-Fig2.pdf) · [Training prompt](../assets/tables/MetaphorStar-Table04.pdf) · [Hyperparameters](../assets/tables/MetaphorStar-Table19.pdf)
 
 ## Run a training job
 
@@ -44,7 +44,7 @@ The default is the corresponding Qwen2.5-VL Instruct model. Set `MODEL_PATH` to 
 
 Use the model launchers with the shared configuration. The launchers override generic dataset and reward defaults. Periodic validation uses MetaphorBench. Report strict item accuracy with the [evaluation scripts](../evaluation/README.md), since a positive training reward alone does not imply a correct item.
 
-[All hyperparameters, Table 18](https://openreview.net/pdf?id=O2ZUx1KvnA#page=22) · [Training strategies](../results/training-strategies.csv) · [Worked example](../assets/MetaphorStar-Fig2.pdf)
+[All hyperparameters, Table 19](https://arxiv.org/pdf/2602.10575v2#page=24) · [Training strategies](../results/training-strategies.csv) · [Worked example](../assets/MetaphorStar-Fig2.pdf)
 
 ## Checkpoint export
 

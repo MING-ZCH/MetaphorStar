@@ -8,9 +8,9 @@ The main experiment evaluates the same **50 entries** in three formats. Metaphor
 | MCQ, multiple choice | 50 questions, six options each | 0.5 / 0.9 | Percentage of correct choices |
 | OSQ, open response | 50 answers with human references | 0.7 / 0.9 | Mean of three GPT-4o ratings per answer, 1–5 |
 
-[Evaluation protocol](https://openreview.net/pdf?id=O2ZUx1KvnA#page=21) · [Judge rubric](https://openreview.net/pdf?id=O2ZUx1KvnA#page=20) · [All 37 model results](../results/metaphorbench.csv)
+[Evaluation protocol](https://arxiv.org/pdf/2602.10575v2#page=24) · [Judge rubric](https://arxiv.org/pdf/2602.10575v2#page=23) · [All 37 model results](../results/metaphorbench.csv)
 
-[Scoring rubric and judge prompt](../assets/MetaphorStar-Fig6.pdf) · [Paired significance tests](../assets/tables/MetaphorStar-Table13.pdf) · [Image controls](../assets/tables/MetaphorStar-Table15.pdf)
+[Scoring rubric and judge prompt](../assets/MetaphorStar-Fig8.pdf) · [Paired significance tests](../assets/tables/MetaphorStar-Table17.pdf) · [Image controls](../assets/tables/MetaphorStar-Table08.pdf)
 
 ## Input
 

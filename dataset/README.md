@@ -2,7 +2,7 @@
 
 A statement asks about one detail of an image or one part of its interpretation. A reference answer is either `T` or `F`. An **entry** pairs an image with a specific interpretation. Two entries can therefore share an image.
 
-[Splits and image counts](../assets/tables/MetaphorStar-Table02.pdf) · [Question statistics](../assets/tables/MetaphorStar-Table12.pdf) · [All 18 claims for the comic](../assets/tables/MetaphorStar-Table21.pdf)
+[Splits and image counts](../assets/tables/MetaphorStar-Table02.pdf) · [Question statistics](../assets/tables/MetaphorStar-Table16.pdf) · [All 18 claims for the comic](../assets/tables/MetaphorStar-Table21.pdf)
 
 ## Downloads
 
@@ -25,7 +25,7 @@ The released training and test rows contain `images`, `problem` and `answer`. Pa
 
 The test set contains 8–10 statements per entry. Three annotators independently checked all 492 labels, with at least 98% mean pairwise agreement. The paper reports zero overlap between the 44 test images and the 1,178 training images under exact and perceptual hashing.
 
-[Data construction and splits](https://openreview.net/pdf?id=O2ZUx1KvnA#page=4) · [Annotation checks](https://openreview.net/pdf?id=O2ZUx1KvnA#page=18) · [Split table as PNG](../assets/TFQ_Data_Bench.png)
+[Data construction and splits](https://arxiv.org/pdf/2602.10575v2#page=4) · [Annotation checks](https://arxiv.org/pdf/2602.10575v2#page=21) · [Split table as PNG](../assets/TFQ_Data_Bench.png)
 
 ## Generating new candidates
 

@@ -733,6 +733,121 @@
   },
   "8": {
     "index": 8,
+    "title": "Image controls on 1,236 held-out entries",
+    "head": [
+      "Scale",
+      "Model",
+      "Paired image",
+      "No image",
+      "Shuffled image"
+    ],
+    "rows": [
+      [
+        "3B",
+        "Base",
+        "22.5 / 84.7",
+        "0.5 / 61.9",
+        "1.0 / 57.2"
+      ],
+      [
+        "3B",
+        "MetaphorStar",
+        "64.0 / 95.0",
+        "5.3 / 75.3",
+        "2.0 / 58.9"
+      ],
+      [
+        "7B",
+        "Base",
+        "39.4 / 88.8",
+        "0.0 / 51.6",
+        "0.1 / 49.7"
+      ],
+      [
+        "7B",
+        "MetaphorStar",
+        "71.9 / 96.0",
+        "0.6 / 64.4",
+        "0.6 / 53.3"
+      ],
+      [
+        "32B",
+        "Base",
+        "52.3 / 92.4",
+        "8.3 / 76.7",
+        "1.0 / 55.4"
+      ],
+      [
+        "32B",
+        "MetaphorStar",
+        "76.1 / 96.8",
+        "10.4 / 79.0",
+        "0.8 / 53.4"
+      ]
+    ],
+    "groups": {},
+    "proportion": [
+      101,
+      210,
+      218,
+      215,
+      223
+    ],
+    "align": "llccc",
+    "highlight": [
+      1,
+      3,
+      5
+    ],
+    "emphasis": [],
+    "underline": [],
+    "foot": "Each pair gives strict item accuracy / per-question accuracy (%). The base is Qwen2.5-VL at the same scale. A fixed shuffle assigns a different image to each entry."
+  },
+  "9": {
+    "index": 9,
+    "title": "Prompt and image-free training controls at 7B",
+    "head": [
+      "Training and prompting condition",
+      "Strict accuracy (%)"
+    ],
+    "rows": [
+      [
+        "Base, baseline prompt",
+        "39.4"
+      ],
+      [
+        "Base, describe–analyze–answer prompt",
+        "39.8"
+      ],
+      [
+        "MetaphorGRPO with images removed from training prompts",
+        "50.4"
+      ],
+      [
+        "MetaphorGRPO with the original images",
+        "71.9"
+      ]
+    ],
+    "groups": {},
+    "proportion": [
+      716,
+      252
+    ],
+    "align": "lc",
+    "highlight": [
+      3
+    ],
+    "emphasis": [
+      [
+        3,
+        1
+      ]
+    ],
+    "underline": [],
+    "foot": "All four conditions use the same Qwen2.5-VL-7B base model and 1,236 held-out entries."
+  },
+  "10": {
+    "index": 10,
     "title": "Training set size and reward weight at 7B",
     "head": [
       "Training condition",
@@ -814,8 +929,8 @@
     "underline": [],
     "foot": "The main 7B run uses Lite and α = 0.5. When α = 1.0, the model receives no format reward and its responses cannot be parsed."
   },
-  "9": {
-    "index": 9,
+  "11": {
+    "index": 11,
     "title": "Prompting, supervised warmup and direct RL",
     "head": [
       "Model or intervention",
@@ -935,8 +1050,8 @@
     "underline": [],
     "foot": "LAD uses retrieval (Zhang & Niu, 2025). No TFQ result was reported for LAD. Green scores mark the highest value within each model size."
   },
-  "10": {
-    "index": 10,
+  "12": {
+    "index": 12,
     "title": "TFQ and MCQ rewards with matched training updates",
     "head": [
       "Reward signal",
@@ -1000,8 +1115,599 @@
     "underline": [],
     "foot": "The training images are identical. Strict TFQ uses 1,236 entries. MCQ uses the 50 High-Level Bench-EN items. Parentheses show changes from the base model in percentage points."
   },
+  "13": {
+    "index": 13,
+    "title": "Chain-of-thought prompting on proprietary models",
+    "head": [
+      "Model",
+      "Task",
+      "Zero-shot",
+      "CoT prompt",
+      "Few-shot CoT (3 examples)"
+    ],
+    "rows": [
+      [
+        "GPT-6.1-Sol",
+        "TFQ",
+        "74.0",
+        "62.0",
+        "58.0"
+      ],
+      [
+        "GPT-6.1-Sol",
+        "MCQ",
+        "82.0",
+        "78.0",
+        "80.0"
+      ],
+      [
+        "GPT-5.2",
+        "TFQ",
+        "60.0",
+        "54.0",
+        "56.0"
+      ],
+      [
+        "Qwen3.8-Max",
+        "TFQ",
+        "70.0",
+        "50.0",
+        "50.0"
+      ]
+    ],
+    "groups": {},
+    "proportion": [
+      232,
+      110,
+      160,
+      181,
+      294
+    ],
+    "align": "lcccc",
+    "highlight": [],
+    "emphasis": [],
+    "underline": [],
+    "foot": "Accuracy (%) on 50 entries. Compare each model with itself across prompting conditions."
+  },
+  "14": {
+    "index": 14,
+    "title": "SFT schedule, learning rate and entropy bonus",
+    "head": [
+      "Training condition",
+      "Strict (%)",
+      "Per question (%)"
+    ],
+    "rows": [
+      [
+        "Base, no training",
+        "40.0",
+        "89.0"
+      ],
+      [
+        "SFT, 1 epoch, learning rate 5 × 10⁻⁵",
+        "4.5",
+        "66.1"
+      ],
+      [
+        "SFT, 5 epochs, learning rate 5 × 10⁻⁵",
+        "32.0",
+        "88.1"
+      ],
+      [
+        "SFT, 5 epochs, learning rate 1 × 10⁻⁵",
+        "51.0",
+        "90.9"
+      ],
+      [
+        "SFT → GRPO",
+        "63.0",
+        "94.9"
+      ],
+      [
+        "SFT → GRPO with an entropy bonus of 0.01",
+        "66.5",
+        "95.1"
+      ],
+      [
+        "MetaphorGRPO without SFT",
+        "73.0",
+        "95.9"
+      ]
+    ],
+    "groups": {},
+    "proportion": [
+      573,
+      169,
+      224
+    ],
+    "align": "lcc",
+    "highlight": [
+      6
+    ],
+    "emphasis": [
+      [
+        6,
+        1
+      ],
+      [
+        6,
+        2
+      ]
+    ],
+    "underline": [],
+    "foot": "These results use 200 entries from the held-out pool and the Qwen2.5-VL-7B base model. The main SFT schedule uses five epochs and a learning rate of 5 × 10⁻⁵."
+  },
+  "15": {
+    "index": 15,
+    "title": "Image domains, formats and sentiment",
+    "head": [
+      "Category",
+      "All images (1,222)",
+      "QA-Lite (100 images)",
+      "Bench (50 entries)"
+    ],
+    "rows": [
+      [
+        "Life",
+        "516 (42.2%)",
+        "39 (39%)",
+        "16 (32%)"
+      ],
+      [
+        "Society",
+        "408 (33.4%)",
+        "23 (23%)",
+        "21 (42%)"
+      ],
+      [
+        "Psychology",
+        "127 (10.4%)",
+        "19 (19%)",
+        "4 (8%)"
+      ],
+      [
+        "Art",
+        "70 (5.7%)",
+        "12 (12%)",
+        "6 (12%)"
+      ],
+      [
+        "Environment",
+        "44 (3.6%)",
+        "6 (6%)",
+        "0 (0%)"
+      ],
+      [
+        "Other",
+        "57 (4.7%)",
+        "1 (1%)",
+        "3 (6%)"
+      ],
+      [
+        "Illustration",
+        "374",
+        "20",
+        "5 (10%)"
+      ],
+      [
+        "Meme",
+        "269",
+        "22",
+        "5 (10%)"
+      ],
+      [
+        "Multi-panel comic",
+        "311",
+        "33",
+        "16 (32%)"
+      ],
+      [
+        "Poster",
+        "111",
+        "17",
+        "5 (10%)"
+      ],
+      [
+        "Single-panel comic",
+        "90",
+        "7",
+        "9 (18%)"
+      ],
+      [
+        "Painting",
+        "89",
+        "1",
+        "5 (10%)"
+      ],
+      [
+        "Logo",
+        "59",
+        "15",
+        "5 (10%)"
+      ],
+      [
+        "Positive / neutral / negative",
+        "169 / 702 / 351",
+        "—",
+        "—"
+      ]
+    ],
+    "groups": {
+      "0": "Domain",
+      "6": "Image type",
+      "13": "Sentiment"
+    },
+    "proportion": [
+      276,
+      229,
+      233,
+      217
+    ],
+    "align": "lccc",
+    "highlight": [],
+    "emphasis": [],
+    "underline": [],
+    "foot": "The last column counts entries, covering 44 unique images. Image types can overlap. The source records 1,303 type labels in the full pool and 115 in MetaphorQA-Lite. Dashes indicate unreported counts."
+  },
+  "16": {
+    "index": 16,
+    "title": "Proposition statistics",
+    "head": [
+      "Split",
+      "Entries",
+      "Images",
+      "TFQs",
+      "Mean per entry (range)",
+      "True",
+      "Mean words per TFQ"
+    ],
+    "rows": [
+      [
+        "MetaphorQA-Lite",
+        "100",
+        "100",
+        "984",
+        "9.84 (8–10)",
+        "51.8%",
+        "21.1"
+      ],
+      [
+        "MetaphorQA-Full",
+        "1,384",
+        "1,178",
+        "13,607",
+        "9.83 (4–10)",
+        "53.0%",
+        "21.0"
+      ],
+      [
+        "MetaphorBench",
+        "50",
+        "44",
+        "492",
+        "9.84 (8–10)",
+        "50.6%",
+        "19.7"
+      ]
+    ],
+    "groups": {},
+    "proportion": [
+      204,
+      102,
+      103,
+      112,
+      201,
+      100,
+      142
+    ],
+    "align": "lcccccc",
+    "highlight": [
+      2
+    ],
+    "emphasis": [],
+    "underline": [],
+    "foot": ""
+  },
+  "17": {
+    "index": 17,
+    "title": "Exact McNemar tests across feasible pairings",
+    "head": [
+      "Comparison",
+      "Task",
+      "Accuracy (%)",
+      "Two-sided p range"
+    ],
+    "rows": [
+      [
+        "MetaphorStar-3B vs. Qwen2.5-VL-3B",
+        "TFQ",
+        "62 vs. 20",
+        "[9.5 × 10⁻⁷, 0.002]"
+      ],
+      [
+        "MetaphorStar-7B vs. Qwen2.5-VL-7B",
+        "TFQ",
+        "70 vs. 28",
+        "[9.5 × 10⁻⁷, 0.004]"
+      ],
+      [
+        "MetaphorStar-32B vs. Qwen2.5-VL-32B",
+        "TFQ",
+        "74 vs. 56",
+        "[0.004, 0.18]"
+      ],
+      [
+        "Qwen3-VL-8B + MetaphorGRPO vs. base",
+        "TFQ",
+        "74 vs. 44",
+        "[6.1 × 10⁻⁵, 0.028]"
+      ],
+      [
+        "LLaVA-1.5-7B + MetaphorGRPO vs. base",
+        "TFQ",
+        "6 vs. 0",
+        "[0.25, 0.25]"
+      ],
+      [
+        "MetaphorStar-3B vs. Qwen2.5-VL-3B",
+        "MCQ",
+        "64 vs. 48",
+        "[0.008, 0.29]"
+      ],
+      [
+        "MetaphorStar-7B vs. Qwen2.5-VL-7B",
+        "MCQ",
+        "74 vs. 46",
+        "[1.2 × 10⁻⁴, 0.038]"
+      ],
+      [
+        "MetaphorStar-32B vs. Qwen2.5-VL-32B",
+        "MCQ",
+        "78 vs. 62",
+        "[0.008, 0.20]"
+      ],
+      [
+        "Qwen3-VL-8B + MetaphorGRPO vs. base",
+        "MCQ",
+        "78 vs. 62",
+        "[0.008, 0.20]"
+      ],
+      [
+        "LLaVA-1.5-7B + MetaphorGRPO vs. base",
+        "MCQ",
+        "34 vs. 16",
+        "[0.004, 0.11]"
+      ],
+      [
+        "MetaphorGRPO vs. SFT → MetaphorGRPO (7B)",
+        "MCQ",
+        "74 vs. 28",
+        "[2.4 × 10⁻⁷, 0.001]"
+      ],
+      [
+        "MetaphorGRPO vs. SFT → MetaphorGRPO (7B)",
+        "TFQ",
+        "70 vs. 56",
+        "[0.016, 0.32]"
+      ],
+      [
+        "MetaphorStar-32B vs. Doubao-1.5-Thinking-Vision-Pro",
+        "TFQ",
+        "74 vs. 62",
+        "[0.031, 0.38]"
+      ],
+      [
+        "MetaphorStar-32B vs. GPT-5.4",
+        "TFQ",
+        "74 vs. 58",
+        "[0.008, 0.23]"
+      ],
+      [
+        "MetaphorStar-32B vs. Grok-4.6 / Gemini-3.8-Flash",
+        "TFQ",
+        "74 vs. 56",
+        "[0.004, 0.18]"
+      ],
+      [
+        "MetaphorStar-32B vs. GPT-5.6-Sol",
+        "TFQ",
+        "74 vs. 54",
+        "[0.002, 0.13]"
+      ],
+      [
+        "MetaphorStar-32B vs. Qwen3.8-Max",
+        "TFQ",
+        "74 vs. 70",
+        "[0.50, 0.85]"
+      ],
+      [
+        "MetaphorStar-32B vs. Gemini-3.1-Pro",
+        "TFQ",
+        "74 vs. 60",
+        "[0.016, 0.30]"
+      ],
+      [
+        "MetaphorStar-32B vs. Claude-Opus-4.7",
+        "TFQ",
+        "74 vs. 42",
+        "[3 × 10⁻⁵, 0.020]"
+      ],
+      [
+        "MetaphorStar-32B vs. Claude-Sonnet-5",
+        "TFQ",
+        "74 vs. 38",
+        "[7.6 × 10⁻⁶, 0.010]"
+      ]
+    ],
+    "groups": {
+      "0": "Trained models vs. their bases · Strict TFQ",
+      "5": "Trained models vs. their bases · MCQ",
+      "10": "Direct RL vs. supervised warmup",
+      "12": "MetaphorStar-32B vs. other baselines"
+    },
+    "proportion": [
+      531,
+      87,
+      134,
+      224
+    ],
+    "align": "lccc",
+    "highlight": [],
+    "emphasis": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        10,
+        3
+      ],
+      [
+        18,
+        3
+      ],
+      [
+        19,
+        3
+      ]
+    ],
+    "underline": [],
+    "foot": "Each comparison uses 50 entries. Ranges cover every pairing consistent with the reported accuracies. Bold marks comparisons with p < 0.05 for every feasible pairing."
+  },
+  "18": {
+    "index": 18,
+    "title": "Additional held-out evaluation of three API models",
+    "head": [
+      "Model",
+      "Strict, 50 items",
+      "Strict, 200 more items",
+      "Question level (50 / 200)"
+    ],
+    "rows": [
+      [
+        "GPT-5.6-Sol",
+        "54.0 [40.4, 67.0]",
+        "63.0 [56.1, 69.4]",
+        "92.5 / 94.0"
+      ],
+      [
+        "Gemini-3.8-Flash",
+        "56.0 [42.3, 68.8]",
+        "58.0 [51.1, 64.6]",
+        "93.7 / 93.3"
+      ],
+      [
+        "Claude-Sonnet-5",
+        "38.0 [25.9, 51.8]",
+        "54.5 [47.6, 61.3]",
+        "90.0 / 92.8"
+      ]
+    ],
+    "groups": {},
+    "proportion": [
+      223,
+      232,
+      254,
+      254
+    ],
+    "align": "lccc",
+    "highlight": [],
+    "emphasis": [],
+    "underline": [],
+    "foot": "Accuracy in percent. Brackets are Wilson 95% intervals for strict item accuracy. The additional 200 entries contain 1,962 true–false questions."
+  },
   "19": {
     "index": 19,
+    "title": "MetaphorGRPO training settings in EasyR1",
+    "head": [
+      "Hyperparameter",
+      "Value",
+      "Hyperparameter",
+      "Value"
+    ],
+    "rows": [
+      [
+        "Training data",
+        "MetaphorQA-Lite (984 TFQs)",
+        "Rollouts per prompt G",
+        "5"
+      ],
+      [
+        "Epochs",
+        "5",
+        "Rollout temperature / top-p",
+        "1.0 / 0.99"
+      ],
+      [
+        "Rollout batch size",
+        "64",
+        "Max. prompt / response length",
+        "5,500 / 2,048"
+      ],
+      [
+        "Global update batch size",
+        "32",
+        "Advantage estimator",
+        "GRPO"
+      ],
+      [
+        "Optimizer",
+        "AdamW",
+        "KL coefficient β (low variance)",
+        "0.01"
+      ],
+      [
+        "Learning rate",
+        "1 × 10⁻⁶ (no warmup)",
+        "Reward weight α",
+        "0.5"
+      ],
+      [
+        "Weight decay",
+        "0.01",
+        "Maximum gradient norm",
+        "1.0"
+      ],
+      [
+        "Image pixels (min / max)",
+        "262,144 / 4,194,304",
+        "Vision tower",
+        "Trainable"
+      ],
+      [
+        "GPUs",
+        "2 for 3B, 8 for 7B and 32B",
+        "Validation temperature",
+        "0.5"
+      ]
+    ],
+    "groups": {},
+    "proportion": [
+      236,
+      267,
+      295,
+      181
+    ],
+    "align": "llll",
+    "highlight": [],
+    "emphasis": [],
+    "underline": [],
+    "foot": ""
+  },
+  "20": {
+    "index": 20,
     "title": "Complete comparison on the same 50 entries",
     "head": [
       "Model",
@@ -1289,712 +1995,6 @@
       ]
     ],
     "foot": "Bold marks the best score in each column. Underlines mark the second best. Changes from each base model are in percentage points for TFQ and MCQ and rating points for OSQ. ‡ Later baselines used the same protocol, one claim per prompt."
-  },
-  "11": {
-    "index": 11,
-    "title": "Image domains, formats and sentiment",
-    "head": [
-      "Category",
-      "All images (1,222)",
-      "QA-Lite (100 images)",
-      "Bench (50 entries)"
-    ],
-    "rows": [
-      [
-        "Life",
-        "516 (42.2%)",
-        "39 (39%)",
-        "16 (32%)"
-      ],
-      [
-        "Society",
-        "408 (33.4%)",
-        "23 (23%)",
-        "21 (42%)"
-      ],
-      [
-        "Psychology",
-        "127 (10.4%)",
-        "19 (19%)",
-        "4 (8%)"
-      ],
-      [
-        "Art",
-        "70 (5.7%)",
-        "12 (12%)",
-        "6 (12%)"
-      ],
-      [
-        "Environment",
-        "44 (3.6%)",
-        "6 (6%)",
-        "0 (0%)"
-      ],
-      [
-        "Other",
-        "57 (4.7%)",
-        "1 (1%)",
-        "3 (6%)"
-      ],
-      [
-        "Illustration",
-        "374",
-        "20",
-        "5 (10%)"
-      ],
-      [
-        "Meme",
-        "269",
-        "22",
-        "5 (10%)"
-      ],
-      [
-        "Multi-panel comic",
-        "311",
-        "33",
-        "16 (32%)"
-      ],
-      [
-        "Poster",
-        "111",
-        "17",
-        "5 (10%)"
-      ],
-      [
-        "Single-panel comic",
-        "90",
-        "7",
-        "9 (18%)"
-      ],
-      [
-        "Painting",
-        "89",
-        "1",
-        "5 (10%)"
-      ],
-      [
-        "Logo",
-        "59",
-        "15",
-        "5 (10%)"
-      ],
-      [
-        "Positive / neutral / negative",
-        "169 / 702 / 351",
-        "—",
-        "—"
-      ]
-    ],
-    "groups": {
-      "0": "Domain",
-      "6": "Image type",
-      "13": "Sentiment"
-    },
-    "proportion": [
-      276,
-      229,
-      233,
-      217
-    ],
-    "align": "lccc",
-    "highlight": [],
-    "emphasis": [],
-    "underline": [],
-    "foot": "The last column counts entries, covering 44 unique images. Image types can overlap. The source records 1,303 type labels in the full pool and 115 in MetaphorQA-Lite. Dashes indicate unreported counts."
-  },
-  "12": {
-    "index": 12,
-    "title": "Proposition statistics",
-    "head": [
-      "Split",
-      "Entries",
-      "Images",
-      "TFQs",
-      "Mean per entry (range)",
-      "True",
-      "Mean words per TFQ"
-    ],
-    "rows": [
-      [
-        "MetaphorQA-Lite",
-        "100",
-        "100",
-        "984",
-        "9.84 (8–10)",
-        "51.8%",
-        "21.1"
-      ],
-      [
-        "MetaphorQA-Full",
-        "1,384",
-        "1,178",
-        "13,607",
-        "9.83 (4–10)",
-        "53.0%",
-        "21.0"
-      ],
-      [
-        "MetaphorBench",
-        "50",
-        "44",
-        "492",
-        "9.84 (8–10)",
-        "50.6%",
-        "19.7"
-      ]
-    ],
-    "groups": {},
-    "proportion": [
-      204,
-      102,
-      103,
-      112,
-      201,
-      100,
-      142
-    ],
-    "align": "lcccccc",
-    "highlight": [
-      2
-    ],
-    "emphasis": [],
-    "underline": [],
-    "foot": ""
-  },
-  "13": {
-    "index": 13,
-    "title": "Exact McNemar tests across feasible pairings",
-    "head": [
-      "Comparison",
-      "Task",
-      "Accuracy (%)",
-      "Two-sided p range"
-    ],
-    "rows": [
-      [
-        "MetaphorStar-3B vs. Qwen2.5-VL-3B",
-        "TFQ",
-        "62 vs. 20",
-        "[9.5 × 10⁻⁷, 0.002]"
-      ],
-      [
-        "MetaphorStar-7B vs. Qwen2.5-VL-7B",
-        "TFQ",
-        "70 vs. 28",
-        "[9.5 × 10⁻⁷, 0.004]"
-      ],
-      [
-        "MetaphorStar-32B vs. Qwen2.5-VL-32B",
-        "TFQ",
-        "74 vs. 56",
-        "[0.004, 0.18]"
-      ],
-      [
-        "Qwen3-VL-8B + MetaphorGRPO vs. base",
-        "TFQ",
-        "74 vs. 44",
-        "[6.1 × 10⁻⁵, 0.028]"
-      ],
-      [
-        "LLaVA-1.5-7B + MetaphorGRPO vs. base",
-        "TFQ",
-        "6 vs. 0",
-        "[0.25, 0.25]"
-      ],
-      [
-        "MetaphorStar-3B vs. Qwen2.5-VL-3B",
-        "MCQ",
-        "64 vs. 48",
-        "[0.008, 0.29]"
-      ],
-      [
-        "MetaphorStar-7B vs. Qwen2.5-VL-7B",
-        "MCQ",
-        "74 vs. 46",
-        "[1.2 × 10⁻⁴, 0.038]"
-      ],
-      [
-        "MetaphorStar-32B vs. Qwen2.5-VL-32B",
-        "MCQ",
-        "78 vs. 62",
-        "[0.008, 0.20]"
-      ],
-      [
-        "Qwen3-VL-8B + MetaphorGRPO vs. base",
-        "MCQ",
-        "78 vs. 62",
-        "[0.008, 0.20]"
-      ],
-      [
-        "LLaVA-1.5-7B + MetaphorGRPO vs. base",
-        "MCQ",
-        "34 vs. 16",
-        "[0.004, 0.11]"
-      ],
-      [
-        "MetaphorGRPO vs. SFT → MetaphorGRPO (7B)",
-        "MCQ",
-        "74 vs. 28",
-        "[2.4 × 10⁻⁷, 0.001]"
-      ],
-      [
-        "MetaphorGRPO vs. SFT → MetaphorGRPO (7B)",
-        "TFQ",
-        "70 vs. 56",
-        "[0.016, 0.32]"
-      ],
-      [
-        "MetaphorStar-32B vs. Doubao-1.5-Thinking-Vision-Pro",
-        "TFQ",
-        "74 vs. 62",
-        "[0.031, 0.38]"
-      ],
-      [
-        "MetaphorStar-32B vs. GPT-5.4",
-        "TFQ",
-        "74 vs. 58",
-        "[0.008, 0.23]"
-      ],
-      [
-        "MetaphorStar-32B vs. Grok-4.6 / Gemini-3.8-Flash",
-        "TFQ",
-        "74 vs. 56",
-        "[0.004, 0.18]"
-      ],
-      [
-        "MetaphorStar-32B vs. GPT-5.6-Sol",
-        "TFQ",
-        "74 vs. 54",
-        "[0.002, 0.13]"
-      ],
-      [
-        "MetaphorStar-32B vs. Qwen3.8-Max",
-        "TFQ",
-        "74 vs. 70",
-        "[0.50, 0.85]"
-      ],
-      [
-        "MetaphorStar-32B vs. Gemini-3.1-Pro",
-        "TFQ",
-        "74 vs. 60",
-        "[0.016, 0.30]"
-      ],
-      [
-        "MetaphorStar-32B vs. Claude-Opus-4.7",
-        "TFQ",
-        "74 vs. 42",
-        "[3 × 10⁻⁵, 0.020]"
-      ],
-      [
-        "MetaphorStar-32B vs. Claude-Sonnet-5",
-        "TFQ",
-        "74 vs. 38",
-        "[7.6 × 10⁻⁶, 0.010]"
-      ]
-    ],
-    "groups": {
-      "0": "Trained models vs. their bases · Strict TFQ",
-      "5": "Trained models vs. their bases · MCQ",
-      "10": "Direct RL vs. supervised warmup",
-      "12": "MetaphorStar-32B vs. other baselines"
-    },
-    "proportion": [
-      531,
-      87,
-      134,
-      224
-    ],
-    "align": "lccc",
-    "highlight": [],
-    "emphasis": [
-      [
-        0,
-        3
-      ],
-      [
-        1,
-        3
-      ],
-      [
-        3,
-        3
-      ],
-      [
-        6,
-        3
-      ],
-      [
-        10,
-        3
-      ],
-      [
-        18,
-        3
-      ],
-      [
-        19,
-        3
-      ]
-    ],
-    "underline": [],
-    "foot": "Each comparison uses 50 entries. Ranges cover every pairing consistent with the reported accuracies. Bold marks comparisons with p < 0.05 for every feasible pairing."
-  },
-  "14": {
-    "index": 14,
-    "title": "Additional held-out evaluation of three API models",
-    "head": [
-      "Model",
-      "Strict, 50 items",
-      "Strict, 200 more items",
-      "Question level (50 / 200)"
-    ],
-    "rows": [
-      [
-        "GPT-5.6-Sol",
-        "54.0 [40.4, 67.0]",
-        "63.0 [56.1, 69.4]",
-        "92.5 / 94.0"
-      ],
-      [
-        "Gemini-3.8-Flash",
-        "56.0 [42.3, 68.8]",
-        "58.0 [51.1, 64.6]",
-        "93.7 / 93.3"
-      ],
-      [
-        "Claude-Sonnet-5",
-        "38.0 [25.9, 51.8]",
-        "54.5 [47.6, 61.3]",
-        "90.0 / 92.8"
-      ]
-    ],
-    "groups": {},
-    "proportion": [
-      223,
-      232,
-      254,
-      254
-    ],
-    "align": "lccc",
-    "highlight": [],
-    "emphasis": [],
-    "underline": [],
-    "foot": "Accuracy in percent. Brackets are Wilson 95% intervals for strict item accuracy. The additional 200 entries contain 1,962 true–false questions."
-  },
-  "15": {
-    "index": 15,
-    "title": "Image controls on 1,236 held-out entries",
-    "head": [
-      "Scale",
-      "Model",
-      "Paired image",
-      "No image",
-      "Shuffled image"
-    ],
-    "rows": [
-      [
-        "3B",
-        "Base",
-        "22.5 / 84.7",
-        "0.5 / 61.9",
-        "1.0 / 57.2"
-      ],
-      [
-        "3B",
-        "MetaphorStar",
-        "64.0 / 95.0",
-        "5.3 / 75.3",
-        "2.0 / 58.9"
-      ],
-      [
-        "7B",
-        "Base",
-        "39.4 / 88.8",
-        "0.0 / 51.6",
-        "0.1 / 49.7"
-      ],
-      [
-        "7B",
-        "MetaphorStar",
-        "71.9 / 96.0",
-        "0.6 / 64.4",
-        "0.6 / 53.3"
-      ],
-      [
-        "32B",
-        "Base",
-        "52.3 / 92.4",
-        "8.3 / 76.7",
-        "1.0 / 55.4"
-      ],
-      [
-        "32B",
-        "MetaphorStar",
-        "76.1 / 96.8",
-        "10.4 / 79.0",
-        "0.8 / 53.4"
-      ]
-    ],
-    "groups": {},
-    "proportion": [
-      101,
-      210,
-      218,
-      215,
-      223
-    ],
-    "align": "llccc",
-    "highlight": [
-      1,
-      3,
-      5
-    ],
-    "emphasis": [],
-    "underline": [],
-    "foot": "Each pair gives strict item accuracy / per-question accuracy (%). The base is Qwen2.5-VL at the same scale. A fixed shuffle assigns a different image to each entry."
-  },
-  "16": {
-    "index": 16,
-    "title": "Prompt and image-free training controls at 7B",
-    "head": [
-      "Training and prompting condition",
-      "Strict accuracy (%)"
-    ],
-    "rows": [
-      [
-        "Base, baseline prompt",
-        "39.4"
-      ],
-      [
-        "Base, describe–analyze–answer prompt",
-        "39.8"
-      ],
-      [
-        "MetaphorGRPO with images removed from training prompts",
-        "50.4"
-      ],
-      [
-        "MetaphorGRPO with the original images",
-        "71.9"
-      ]
-    ],
-    "groups": {},
-    "proportion": [
-      716,
-      252
-    ],
-    "align": "lc",
-    "highlight": [
-      3
-    ],
-    "emphasis": [
-      [
-        3,
-        1
-      ]
-    ],
-    "underline": [],
-    "foot": "All four conditions use the same Qwen2.5-VL-7B base model and 1,236 held-out entries."
-  },
-  "17": {
-    "index": 17,
-    "title": "Chain-of-thought prompting on proprietary models",
-    "head": [
-      "Model",
-      "Task",
-      "Zero-shot",
-      "CoT prompt",
-      "Few-shot CoT (3 examples)"
-    ],
-    "rows": [
-      [
-        "GPT-6.1-Sol",
-        "TFQ",
-        "74.0",
-        "62.0",
-        "58.0"
-      ],
-      [
-        "GPT-6.1-Sol",
-        "MCQ",
-        "82.0",
-        "78.0",
-        "80.0"
-      ],
-      [
-        "GPT-5.2",
-        "TFQ",
-        "60.0",
-        "54.0",
-        "56.0"
-      ],
-      [
-        "Qwen3.8-Max",
-        "TFQ",
-        "70.0",
-        "50.0",
-        "50.0"
-      ]
-    ],
-    "groups": {},
-    "proportion": [
-      232,
-      110,
-      160,
-      181,
-      294
-    ],
-    "align": "lcccc",
-    "highlight": [],
-    "emphasis": [],
-    "underline": [],
-    "foot": "Accuracy (%) on 50 entries. Compare each model with itself across prompting conditions."
-  },
-  "18": {
-    "index": 18,
-    "title": "MetaphorGRPO training settings in EasyR1",
-    "head": [
-      "Hyperparameter",
-      "Value",
-      "Hyperparameter",
-      "Value"
-    ],
-    "rows": [
-      [
-        "Training data",
-        "MetaphorQA-Lite (984 TFQs)",
-        "Rollouts per prompt G",
-        "5"
-      ],
-      [
-        "Epochs",
-        "5",
-        "Rollout temperature / top-p",
-        "1.0 / 0.99"
-      ],
-      [
-        "Rollout batch size",
-        "64",
-        "Max. prompt / response length",
-        "5,500 / 2,048"
-      ],
-      [
-        "Global update batch size",
-        "32",
-        "Advantage estimator",
-        "GRPO"
-      ],
-      [
-        "Optimizer",
-        "AdamW",
-        "KL coefficient β (low variance)",
-        "0.01"
-      ],
-      [
-        "Learning rate",
-        "1 × 10⁻⁶ (no warmup)",
-        "Reward weight α",
-        "0.5"
-      ],
-      [
-        "Weight decay",
-        "0.01",
-        "Maximum gradient norm",
-        "1.0"
-      ],
-      [
-        "Image pixels (min / max)",
-        "262,144 / 4,194,304",
-        "Vision tower",
-        "Trainable"
-      ],
-      [
-        "GPUs",
-        "2 for 3B, 8 for 7B and 32B",
-        "Validation temperature",
-        "0.5"
-      ]
-    ],
-    "groups": {},
-    "proportion": [
-      236,
-      267,
-      295,
-      181
-    ],
-    "align": "llll",
-    "highlight": [],
-    "emphasis": [],
-    "underline": [],
-    "foot": ""
-  },
-  "20": {
-    "index": 20,
-    "title": "SFT schedule, learning rate and entropy bonus",
-    "head": [
-      "Training condition",
-      "Strict (%)",
-      "Per question (%)"
-    ],
-    "rows": [
-      [
-        "Base, no training",
-        "40.0",
-        "89.0"
-      ],
-      [
-        "SFT, 1 epoch, learning rate 5 × 10⁻⁵",
-        "4.5",
-        "66.1"
-      ],
-      [
-        "SFT, 5 epochs, learning rate 5 × 10⁻⁵",
-        "32.0",
-        "88.1"
-      ],
-      [
-        "SFT, 5 epochs, learning rate 1 × 10⁻⁵",
-        "51.0",
-        "90.9"
-      ],
-      [
-        "SFT → GRPO",
-        "63.0",
-        "94.9"
-      ],
-      [
-        "SFT → GRPO with an entropy bonus of 0.01",
-        "66.5",
-        "95.1"
-      ],
-      [
-        "MetaphorGRPO without SFT",
-        "73.0",
-        "95.9"
-      ]
-    ],
-    "groups": {},
-    "proportion": [
-      573,
-      169,
-      224
-    ],
-    "align": "lcc",
-    "highlight": [
-      6
-    ],
-    "emphasis": [
-      [
-        6,
-        1
-      ],
-      [
-        6,
-        2
-      ]
-    ],
-    "underline": [],
-    "foot": "These results use 200 entries from the held-out pool and the Qwen2.5-VL-7B base model. The main SFT schedule uses five epochs and a learning rate of 5 × 10⁻⁵."
   },
   "21": {
     "index": 21,
